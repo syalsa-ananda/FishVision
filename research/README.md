@@ -1,6 +1,6 @@
 # Research Documentation
 
-Folder ini menyimpan artefak penelitian yang mendukung aplikasi FishVision.
+Folder ini menyimpan hasil penelitian yang mendukung aplikasi FishVision.
 
 ## Isi
 - `notebook/`: notebook eksperimen yang digunakan untuk pelatihan dan evaluasi.
