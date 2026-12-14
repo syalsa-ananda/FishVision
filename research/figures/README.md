@@ -1,7 +1,7 @@
 # FishVision — Research Figures
 
 Gambar-gambar ini diekstrak dari output yang memang tersimpan di notebook
-`ViT_B16_Ikan_Kendari_Attention_Rollout.ipynb` yang diberikan.
+`ViT_B16_Ikan_Kendari_Attention_Rollout.ipynb`.
 
 ## Isi
 - `confusion_matrix_independent_test.png`: confusion matrix pengujian independen.
