@@ -1,0 +1,53 @@
+{
+  "model_name": "vit_base_patch16_224.augreg_in21k_ft_in1k",
+  "classes": [
+    "Cakalang",
+    "Layang",
+    "Tongkol"
+  ],
+  "image_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "architecture": "ViT-B/16",
+  "test_metrics": {
+    "n": 34,
+    "loss": 0.09369273076641976,
+    "accuracy": 0.9705882352941176,
+    "macro_precision": 0.9791666666666666,
+    "macro_recall": 0.9444444444444445,
+    "macro_f1": 0.9589442815249267,
+    "balanced_accuracy": 0.9444444444444445,
+    "per_class_precision": [
+      1.0,
+      1.0,
+      0.9375
+    ],
+    "per_class_recall": [
+      0.8333333333333334,
+      1.0,
+      1.0
+    ],
+    "per_class_f1": [
+      0.9090909090909091,
+      1.0,
+      0.967741935483871
+    ]
+  },
+  "dataset_n": 238,
+  "development_n": 204,
+  "test_n": 34,
+  "stages": [
+    3,
+    4,
+    4
+  ],
+  "seed": 42
+}

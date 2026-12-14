@@ -1,0 +1,2 @@
+path,relative_path,label,source,width,height,bytes,group_id,stratum,y_true,y_pred,predicted_class,correct,prob_Cakalang,prob_Layang,prob_Tongkol
+/content/drive/MyDrive/PENELITIAN_VIT_IKAN/dataset_extracted/02_DATASET_ONLINE/Cakalang/Cakalang_019.jpg,02_DATASET_ONLINE/Cakalang/Cakalang_019.jpg,Cakalang,online,847,1813,145982,137,Cakalang__online,0,2,Tongkol,False,0.10551134,0.0006148454,0.8938738

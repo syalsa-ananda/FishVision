@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Model checkpoints (store separately; do not commit with regular Git)
+*.pt
+*.ckpt
+*.safetensors
+
+# Raw / large datasets and generated training artifacts
+dataset_raw/
+raw_data/
+checkpoints/
+runs/
+outputs/
+*.zip
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/

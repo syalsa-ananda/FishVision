@@ -1,0 +1,61 @@
+{
+  "title": "Klasifikasi Jenis Ikan Tangkapan Kendari Berbasis Fine-Tuning Vision Transformer ViT-B/16 dengan Interpretabilitas Attention Rollout",
+  "dataset_counts": {
+    "online": {
+      "Cakalang": 20,
+      "Layang": 44,
+      "Tongkol": 55
+    },
+    "sendiri": {
+      "Cakalang": 20,
+      "Layang": 44,
+      "Tongkol": 55
+    }
+  },
+  "cv_mean_macro_f1": null,
+  "cv_sd_macro_f1": null,
+  "test_metrics": {
+    "n": 34,
+    "loss": 0.09369273076641976,
+    "accuracy": 0.9705882352941176,
+    "macro_precision": 0.9791666666666666,
+    "macro_recall": 0.9444444444444445,
+    "macro_f1": 0.9589442815249267,
+    "balanced_accuracy": 0.9444444444444445,
+    "per_class_precision": [
+      1.0,
+      1.0,
+      0.9375
+    ],
+    "per_class_recall": [
+      0.8333333333333334,
+      1.0,
+      1.0
+    ],
+    "per_class_f1": [
+      0.9090909090909091,
+      1.0,
+      0.967741935483871
+    ]
+  },
+  "test_distribution": {
+    "online": {
+      "Cakalang": 3,
+      "Layang": 6,
+      "Tongkol": 8
+    },
+    "sendiri": {
+      "Cakalang": 3,
+      "Layang": 7,
+      "Tongkol": 7
+    }
+  },
+  "notes": [
+    "Tidak ada foto sintetis",
+    "Exact duplicates digabung dalam grup",
+    "Near-duplicate pHash hanya digabung bila keputusan review=merge",
+    "Low-resolution Layang ditandai; tidak dihapus otomatis",
+    "CV fold checkpoint dipilih berdasarkan validation Macro-F1",
+    "Test independen tidak digunakan untuk pemilihan model"
+  ]
+}
