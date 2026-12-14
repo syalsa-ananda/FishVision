@@ -9,5 +9,3 @@ Folder ini menyimpan hasil penelitian yang mendukung aplikasi FishVision.
 - `dataset/`: deskripsi dataset, distribusi kelas, sumber data, dan aturan kurasi.
 - `figures/`: grafik dan visualisasi penelitian.
 
-Jangan unggah dataset mentah atau data berlisensi/berhak cipta tanpa izin.
-Jangan mengunggah kredensial, token, atau informasi pribadi.
