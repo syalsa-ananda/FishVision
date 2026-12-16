@@ -21,7 +21,7 @@ def _attention_from_block(module, inputs, output):
     scale = getattr(module, "scale", head_dim ** -0.5)
     return ((q * scale) @ k.transpose(-2, -1)).softmax(dim=-1)
 
-def predict_with_rollout(model, image, config):
+def _rollout(model, image, config):
     """Return softmax probabilities and CLS-to-patch attention rollout."""
     attentions, handles, fused_states = [], [], []
     blocks = getattr(model, "blocks", None)
@@ -50,7 +50,7 @@ def predict_with_rollout(model, image, config):
             raise RuntimeError("Tidak ada attention yang tertangkap dari blok ViT.")
 
         # Keep [batch, tokens, tokens] dimensions throughout rollout.
-        batch_size, token_count, _ = attentions[0].shape
+        batch_size, _, token_count, _ = attentions[0].shape
         identity = torch.eye(token_count, device=attentions[0].device, dtype=attentions[0].dtype)
         identity = identity.unsqueeze(0).expand(batch_size, -1, -1)
         joint = identity.clone()
@@ -75,6 +75,12 @@ def predict_with_rollout(model, image, config):
         for module, fused in fused_states:
             if fused is not None:
                 module.fused_attn = fused
+
+def predict_with_rollout(model, image, config):
+    """Hook attention dipasang pada model bersama, jadi harus bergantian."""
+    from .model_utils import MODEL_LOCK
+    with MODEL_LOCK:
+        return _rollout(model, image, config)
 
 def make_overlay(image, rollout, config=None, alpha=0.42):
     """Overlay attention on the same resized/center-cropped view used by inference."""

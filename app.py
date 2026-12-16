@@ -1,58 +1,77 @@
-from pathlib import Path
 import streamlit as st
-from src.ui import apply_style, sidebar_brand, section_heading
+
 from src.model_utils import load_config
+from src.ui import FISH, apply_style, asset_uri, footer, html, navbar, section
 
-ROOT = Path(__file__).resolve().parent
-st.set_page_config(page_title="FishVision | Beranda", page_icon="🐟", layout="wide")
+st.set_page_config(page_title="FishVision | Beranda", page_icon="🐟", layout="wide",
+                   initial_sidebar_state="collapsed")
 apply_style()
-sidebar_brand()
+navbar()
 config = load_config()
-metrics = config.get("test_metrics", {})
+m = config["test_metrics"]
+names = list(config["classes"])
 
-banner = ROOT / "assets" / "fishvision_banner.png"
-if banner.exists():
-    st.image(str(banner), use_container_width=True)
-
-st.markdown("""
-<div class="hero-copy">
-  <div class="eyebrow">SISTEM KLASIFIKASI JENIS IKAN TANGKAPAN</div>
-  <h1>FishVision</h1>
-  <p>Identifikasi Cakalang, Layang, dan Tongkol menggunakan Vision Transformer
-  (ViT-B/16), dilengkapi visualisasi interpretabilitas Attention Rollout.</p>
+html(f"""
+<div class="bleed hero">
+  <h1>Kenali ikan hasil tangkapan <br>dari satu foto</h1>
+  <p>Unggah foto Cakalang, Layang, atau Tongkol. Vision Transformer menebak jenisnya
+  dan menunjukkan bagian gambar yang ia perhatikan.</p>
 </div>
-""", unsafe_allow_html=True)
+""")
+_, mid, _ = st.columns([2, 1.2, 2])
+with mid, st.container(key="cta_hero"):
+    st.page_link("pages/1_Klasifikasi_Ikan.py", label="Klasifikasikan foto ikan")
 
-section_heading("Ringkasan Model", "Kinerja pada pengujian independen")
-cards = [
-    ("Arsitektur", "ViT-B/16", "Vision Transformer"),
-    ("Kelas ikan", str(len(config.get("classes", []))).zfill(2), "Cakalang • Layang • Tongkol"),
-    ("Akurasi", f"{metrics.get('accuracy', 0)*100:.2f}%", "Independent test"),
-    ("Macro-F1", f"{metrics.get('macro_f1', 0)*100:.2f}%", "Independent test"),
-]
-cols = st.columns(4)
-for col, (label, value, note) in zip(cols, cards):
+# Busur jenis ikan: digambar dulu di atas, dipilih lewat tombol di bawahnya.
+arc_slot = st.empty()
+with st.container(key="species"):
+    selected = st.segmented_control("Pilih jenis ikan", names, default=names[0],
+                                    label_visibility="collapsed") or names[0]
+figures = "".join(
+    f'<figure class="f{i}{" on" if n == selected else ""}">'
+    f'<img src="{asset_uri(f"fish_{n.lower()}.webp")}" alt="Ilustrasi ikan {n}"><figcaption>{n}</figcaption></figure>'
+    for i, n in enumerate(names))
+with arc_slot:
+    html(f'<div class="arc"><div class="ring"></div><div class="bowl"></div>'
+         f'<div class="cap">Jenis yang dikenali</div>{figures}</div>')
+
+i = names.index(selected)
+info = FISH[selected]
+section(f"Mengenal {selected}", "Ciri yang bisa diperiksa langsung pada ikan")
+html(f"""
+<div class="dish">
+  <img src="{asset_uri(f'fish_{selected.lower()}.webp')}" alt="Ilustrasi ikan {selected}">
+  <div>
+    <h3>{selected}</h3><em>{info['latin']}</em>
+    <p>{info['ciri']} {info['beda']}</p>
+    <div class="scores">
+      <div><b>{m['per_class_precision'][i] * 100:.1f}%</b><span>Precision</span></div>
+      <div><b>{m['per_class_recall'][i] * 100:.1f}%</b><span>Recall</span></div>
+      <div><b>{m['per_class_f1'][i] * 100:.1f}%</b><span>F1-score</span></div>
+    </div>
+  </div>
+</div>
+""")
+
+html('<div class="wave"></div>')
+section("Kinerja model", f"Diukur pada {m['n']} gambar uji yang tidak dipakai saat pelatihan")
+html(f"""
+<div class="stats">
+  <div><b>{m['accuracy'] * 100:.2f}%</b><span>Akurasi</span></div>
+  <div><b>{m['macro_f1'] * 100:.2f}%</b><span>Macro-F1</span></div>
+  <div><b>{config['dataset_n']}</b><span>Gambar dalam dataset</span></div>
+  <div><b>ViT-B/16</b><span>Arsitektur</span></div>
+</div>
+""")
+
+section("Lihat lebih jauh")
+for col, (path, label, desc) in zip(st.columns(3), [
+    ("pages/2_Attention_Rollout.py", "Buka Attention Rollout", "Peta area gambar yang paling diperhatikan model."),
+    ("pages/3_Evaluasi_Model.py", "Buka hasil evaluasi", "Confusion matrix, metrik per kelas, dan riwayat pelatihan."),
+    ("pages/4_Tentang_Penelitian.py", "Baca tentang penelitian", "Tujuan, metode, dan dataset yang digunakan."),
+]):
     with col:
-        st.markdown(
-            f'<div class="metric-card"><div class="metric-label">{label}</div>'
-            f'<div class="metric-value">{value}</div><div class="metric-note">{note}</div></div>',
-            unsafe_allow_html=True
-        )
-
-section_heading("Jelajahi FishVision", "Fitur utama aplikasi")
-features = [
-    ("📷", "Klasifikasi Ikan", "Unggah citra dan lihat prediksi beserta probabilitas setiap kelas."),
-    ("🧠", "Attention Rollout", "Amati peta perhatian dan overlay pada citra yang diproses model."),
-    ("📊", "Evaluasi Model", "Tinjau metrik, confusion matrix, dan riwayat pelatihan."),
-]
-cols = st.columns(3)
-for col, (icon, title, desc) in zip(cols, features):
-    with col:
-        st.markdown(
-            f'<div class="feature-card"><div class="feature-icon">{icon}</div>'
-            f'<h3>{title}</h3><p>{desc}</p></div>', unsafe_allow_html=True
-        )
-
-st.markdown('<div class="notice">Gunakan navigasi di sisi kiri untuk membuka setiap fitur FishVision.</div>',
-            unsafe_allow_html=True)
-st.caption("Metrik evaluasi berasal dari independent test dan tidak berubah akibat prediksi gambar unggahan.")
+        st.write(desc)
+        with st.container(key=f"cta_{label.split()[-1]}"):
+            st.page_link(path, label=label)
+footer()

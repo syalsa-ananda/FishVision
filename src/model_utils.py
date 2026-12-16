@@ -1,5 +1,8 @@
 from pathlib import Path
 import json
+import os
+import threading
+import urllib.request
 
 import streamlit as st
 import torch
@@ -20,6 +23,29 @@ MODEL_DIR = ROOT_DIR / "model"
 MODEL_PATH = MODEL_DIR / "vit_b16_ikan.pth"
 CONFIG_PATH = MODEL_DIR / "model_config.json"
 CLASS_PATH = MODEL_DIR / "class_names.json"
+
+# Satu model dipakai bersama semua pengunjung, jadi inferensi dijalankan bergantian.
+MODEL_LOCK = threading.Lock()
+
+
+def ensure_checkpoint():
+    """Saat online, unduh bobot dari MODEL_URL bila file lokal belum ada."""
+    if MODEL_PATH.exists():
+        return
+    url = os.environ.get("MODEL_URL")
+    if not url:
+        try:
+            url = st.secrets["MODEL_URL"]
+        except Exception:
+            url = None
+    if not url:
+        raise FileNotFoundError(
+            f"Checkpoint tidak ditemukan: {MODEL_PATH}. Isi MODEL_URL di Secrets untuk mengunduhnya."
+        )
+    MODEL_DIR.mkdir(exist_ok=True)
+    partial = MODEL_PATH.with_name(f"{MODEL_PATH.name}.{threading.get_ident()}.part")
+    urllib.request.urlretrieve(url, partial)
+    partial.replace(MODEL_PATH)
 
 
 # ============================================================
@@ -104,10 +130,7 @@ def preprocess_image(image, config):
 
 @st.cache_resource
 def load_model():
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            f"Checkpoint tidak ditemukan: {MODEL_PATH}"
-        )
+    ensure_checkpoint()
 
     config = load_config()
 
@@ -195,7 +218,7 @@ def predict(model, image, config):
 
     tensor = tensor.to(device)
 
-    with torch.inference_mode():
+    with MODEL_LOCK, torch.inference_mode():
         logits = model(tensor)
 
         probabilities = torch.softmax(

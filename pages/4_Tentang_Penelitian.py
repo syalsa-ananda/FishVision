@@ -1,29 +1,24 @@
 import streamlit as st
-from src.ui import apply_style, sidebar_brand, section_heading
+
 from src.model_utils import load_config
+from src.ui import footer, page_header, section
 
-st.set_page_config(page_title="Tentang Penelitian | FishVision", page_icon="ℹ️", layout="wide")
-apply_style(); sidebar_brand()
+st.set_page_config(page_title="Tentang Penelitian | FishVision", page_icon="🐟", layout="wide",
+                   initial_sidebar_state="collapsed")
+page_header("Tentang penelitian",
+            "Klasifikasi jenis ikan tangkapan dengan ViT-B/16 dan interpretabilitas Attention Rollout.", "Tentang")
 config = load_config()
-section_heading("Tentang Penelitian", "Klasifikasi jenis ikan tangkapan menggunakan ViT-B/16 dengan interpretabilitas Attention Rollout.")
-banner = __import__("pathlib").Path(__file__).resolve().parents[1] / "assets" / "fishvision_banner.png"
-if banner.exists():
-    st.image(str(banner), use_container_width=True)
+m = config["test_metrics"]
 
-a,b,c = st.columns(3)
-cards = [
-    (a,"🎯","Tujuan","Mengembangkan sistem klasifikasi citra untuk mengenali Cakalang, Layang, dan Tongkol."),
-    (b,"🧩","Metode","Fine-tuning Vision Transformer ViT-B/16 dan interpretabilitas Attention Rollout."),
-    (c,"🗂️","Dataset","238 citra dari dokumentasi sendiri dan sumber online; distribusi kelas tidak seimbang."),
-]
-for col,icon,title,desc in cards:
-    with col:
-        st.markdown(f'<div class="feature-card"><h3>{icon} {title}</h3><p>{desc}</p></div>', unsafe_allow_html=True)
-
-st.markdown("### Kelas yang dikenali")
-st.write(" • ".join(config["classes"]))
-st.markdown("### Attention Rollout")
-st.write("Attention Rollout menggabungkan informasi perhatian dari beberapa lapisan Transformer untuk memvisualisasikan perhatian relatif model terhadap patch citra. Peta ini membantu interpretasi, tetapi tidak membuktikan hubungan sebab-akibat.")
-st.markdown("### Informasi model")
-st.write(f"Arsitektur: **ViT-B/16**  \nJumlah kelas: **{len(config['classes'])}**  \nMetrik pengujian independen: **Akurasi {config['test_metrics']['accuracy']*100:.2f}% · Macro-F1 {config['test_metrics']['macro_f1']*100:.2f}%**")
-st.caption("FishVision dikembangkan sebagai bagian dari implementasi penelitian tugas akhir.")
+section("Tujuan")
+st.write("Mengembangkan sistem klasifikasi citra untuk mengenali Cakalang, Layang, dan Tongkol.")
+section("Metode")
+st.write("Fine-tuning Vision Transformer ViT-B/16. Attention Rollout menggabungkan perhatian dari seluruh lapisan "
+         "Transformer untuk menunjukkan patch gambar yang relatif paling diperhatikan. Peta tersebut membantu "
+         "interpretasi, tetapi tidak membuktikan sebab-akibat.")
+section("Dataset")
+st.write(f"{config['dataset_n']} citra dari dokumentasi sendiri dan sumber online dengan distribusi kelas tidak seimbang. "
+         f"Sebanyak {config['development_n']} citra untuk pengembangan dan {config['test_n']} citra untuk pengujian independen.")
+section("Hasil")
+st.write(f"Akurasi **{m['accuracy'] * 100:.2f}%** dan Macro-F1 **{m['macro_f1'] * 100:.2f}%** pada data uji independen.")
+footer()
